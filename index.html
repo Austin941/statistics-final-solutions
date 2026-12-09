@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>統計學期末考精選詳解｜Ch.8 – Ch.10 一頁一題</title>
+  <meta name="description" content="商用統計學期末考精選 36 題（第 8 章、第 9 章、第 10 章）完整解題步驟、公式推導、機率分布圖示與附錄 D 核對解答。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <button id="drawerToggle" class="icon-btn" type="button" aria-label="開啟題目目錄" aria-expanded="false" aria-controls="indexDrawer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="15" y2="18"></line>
+          </svg>
+        </button>
+        <a href="#ch8-5" class="brand" id="brandHome">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 19c3.5 0 5-14 9-14s5.5 14 9 14"></path>
+              <line x1="2" y1="19" x2="22" y2="19"></line>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-title">統計學期末考詳解</span>
+            <span class="brand-sub">Ch.8 – Ch.10 · 一頁一題</span>
+          </span>
+        </a>
+      </div>
+
+      <!-- Chapter Switcher Pills -->
+      <nav class="chapter-pills" aria-label="章節快速切換">
+        <button class="chapter-pill" data-chapter="8" type="button">
+          <span class="pill-ch">Ch.8</span>
+          <span class="pill-count">10</span>
+        </button>
+        <button class="chapter-pill" data-chapter="9" type="button">
+          <span class="pill-ch">Ch.9</span>
+          <span class="pill-count">17</span>
+        </button>
+        <button class="chapter-pill" data-chapter="10" type="button">
+          <span class="pill-ch">Ch.10</span>
+          <span class="pill-count">9</span>
+        </button>
+      </nav>
+
+      <!-- Actions -->
+      <div class="topbar-actions">
+        <div class="progress-chip" id="masteredChip" title="已標記熟練題數">
+          <span class="progress-dot" aria-hidden="true"></span>
+          <span id="masteredCount">0 / 36</span>
+        </div>
+        <button id="selfTestToggle" class="action-btn" type="button" aria-pressed="false" title="切換自我測驗模式（Space）">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span class="btn-label">詳解顯示中</span>
+        </button>
+        <button id="printBtn" class="icon-btn" type="button" aria-label="列印全部題目（一頁一題）" title="列印 / 匯出 PDF（一頁一題）">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+        </button>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="切換深淺色主題" title="切換深淺色模式">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Thin Reading Progress Track -->
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- Drawer Backdrop -->
+    <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+
+    <!-- Slide-over Question Index Drawer -->
+    <aside id="indexDrawer" class="index-drawer" aria-label="題目總覽目錄" aria-hidden="true">
+      <div class="drawer-header">
+        <div>
+          <h2 class="drawer-title">題目索引</h2>
+          <p class="drawer-subtitle">共 36 題（含目錄標記與內頁打勾聯集）</p>
+        </div>
+        <button id="drawerClose" class="icon-btn" type="button" aria-label="關閉目錄">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-filters" role="tablist" aria-label="篩選題目">
+        <button class="filter-chip is-active" data-filter="all" type="button">全部 (36)</button>
+        <button class="filter-chip" data-filter="8" type="button">Ch.8</button>
+        <button class="filter-chip" data-filter="9" type="button">Ch.9</button>
+        <button class="filter-chip" data-filter="10" type="button">Ch.10</button>
+        <button class="filter-chip" data-filter="unmastered" type="button">待複習</button>
+        <button class="filter-chip" data-filter="diff" type="button">目錄/勾選差異</button>
+      </div>
+
+      <div class="drawer-list" id="drawerList"></div>
+
+      <div class="drawer-footer">
+        <span class="kbd-hint"><kbd>←</kbd><kbd>→</kbd> 換頁 · <kbd>Space</kbd> 隱藏/顯示詳解 · <kbd>M</kbd> 標記熟練</span>
+      </div>
+    </aside>
+
+    <!-- Main Single-Question Stage -->
+    <main id="stage" class="stage" tabindex="-1">
+      <article id="questionPage" class="question-page" aria-live="polite"></article>
+    </main>
+
+    <!-- Bottom Page Bar -->
+    <footer class="bottom-nav" role="navigation" aria-label="頁碼導覽">
+      <button id="prevBtn" class="nav-step-btn" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span class="nav-step-text">
+          <span class="nav-step-dir">上一題</span>
+          <span class="nav-step-name" id="prevLabel">—</span>
+        </span>
+      </button>
+
+      <div class="page-indicator">
+        <button id="openIndexFromFooter" class="page-jump-btn" type="button" title="點擊開啟題目索引">
+          <span class="page-fraction" id="pageFraction">1 / 36</span>
+          <span class="page-chapter-tag" id="pageChapterTag">第 8 章</span>
+        </button>
+      </div>
+
+      <button id="nextBtn" class="nav-step-btn nav-step-next" type="button">
+        <span class="nav-step-text">
+          <span class="nav-step-dir">下一題</span>
+          <span class="nav-step-name" id="nextLabel">—</span>
+        </span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Dedicated Print Container (Populated on Print: strictly 1 question per page) -->
+  <section id="printAllContainer" class="print-all-container" aria-hidden="true"></section>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
