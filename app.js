@@ -357,12 +357,82 @@
       </div>`;
   }
 
+  function renderScatterSVG(chart) {
+    const W = 640, H = 228;
+    const padL = 56, padR = 26, padT = 20, padB = 42;
+    const pts = chart.points || [];
+    const xs = pts.map((p) => p[0]);
+    const ys = pts.map((p) => p[1]);
+    const xMinRaw = Math.min(...xs), xMaxRaw = Math.max(...xs);
+    const yMinRaw = Math.min(...ys), yMaxRaw = Math.max(...ys);
+    const xSpan = Math.max(xMaxRaw - xMinRaw, 1e-6);
+    const ySpan = Math.max(yMaxRaw - yMinRaw, 1e-6);
+    const xMin = xMinRaw - xSpan * 0.12;
+    const xMax = xMaxRaw + xSpan * 0.12;
+    const yMin = yMinRaw - ySpan * 0.14;
+    const yMax = yMaxRaw + ySpan * 0.14;
+
+    const xMap = (x) => padL + ((x - xMin) / (xMax - xMin)) * (W - padL - padR);
+    const yMap = (y) => (H - padB) - ((y - yMin) / (yMax - yMin)) * (H - padT - padB);
+
+    // 4 clean gridlines on X and Y
+    let gridSvg = "";
+    for (let i = 0; i <= 4; i++) {
+      const xv = xMin + ((xMax - xMin) * i) / 4;
+      const yv = yMin + ((yMax - yMin) * i) / 4;
+      const gx = xMap(xv);
+      const gy = yMap(yv);
+      gridSvg += `<line x1="${gx.toFixed(1)}" y1="${padT}" x2="${gx.toFixed(1)}" y2="${H - padB}" stroke="var(--hairline)" stroke-width="1" />`;
+      gridSvg += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" stroke="var(--hairline)" stroke-width="1" />`;
+      const xLbl = Math.abs(xMax) < 10 ? xv.toFixed(1) : Math.round(xv).toString();
+      const yLbl = Math.abs(yMax) < 15 ? yv.toFixed(1) : Math.round(yv).toString();
+      gridSvg += `<text x="${gx.toFixed(1)}" y="${H - padB + 16}" text-anchor="middle" font-size="10" fill="var(--ink-muted)" font-family="var(--font-mono)">${xLbl}</text>`;
+      gridSvg += `<text x="${padL - 8}" y="${(gy + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--ink-muted)" font-family="var(--font-mono)">${yLbl}</text>`;
+    }
+
+    // Optional regression line
+    let regSvg = "";
+    if (chart.reg) {
+      const { a, b } = chart.reg;
+      const x1 = xMinRaw, x2 = xMaxRaw;
+      const y1 = a + b * x1, y2 = a + b * x2;
+      regSvg = `<line x1="${xMap(x1).toFixed(1)}" y1="${yMap(y1).toFixed(1)}" x2="${xMap(x2).toFixed(1)}" y2="${yMap(y2).toFixed(1)}" stroke="var(--crimson)" stroke-width="2" stroke-dasharray="6 4" />`;
+    }
+
+    const dotsSvg = pts
+      .map(([x, y]) => `<circle cx="${xMap(x).toFixed(1)}" cy="${yMap(y).toFixed(1)}" r="4.8" fill="var(--accent)" fill-opacity="0.88" stroke="var(--bg-surface)" stroke-width="1.5" />`)
+      .join("");
+
+    return `
+      <div class="viz-box">
+        <div class="viz-header">
+          <span class="viz-title">${chart.title}</span>
+          <span class="viz-legend">
+            <span class="viz-legend-item"><span class="legend-swatch" style="background:var(--accent);border-radius:50%"></span>樣本觀測值 (n=${pts.length})</span>
+            ${chart.reg ? `<span class="viz-legend-item"><span class="legend-swatch" style="background:var(--crimson)"></span>${chart.reg.label || "迴歸直線"}</span>` : ""}
+          </span>
+        </div>
+        <div class="viz-svg-wrap">
+          <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${chart.title}">
+            ${gridSvg}
+            <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--hairline-strong)" stroke-width="1.4" />
+            <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="var(--hairline-strong)" stroke-width="1.4" />
+            ${regSvg}
+            ${dotsSvg}
+            <text x="${((padL + W - padR) / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink-secondary)">${chart.xLabel || "X"}</text>
+            <text x="15" y="${((padT + H - padB) / 2).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink-secondary)" transform="rotate(-90 15 ${((padT + H - padB) / 2).toFixed(1)})">${chart.yLabel || "Y"}</text>
+          </svg>
+        </div>
+      </div>`;
+  }
+
   function renderChart(chart) {
     if (!chart) return "";
     if (chart.type === "normal") return renderNormalSVG(chart);
     if (chart.type === "hypothesis") return renderHypothesisSVG(chart);
     if (chart.type === "ci") return renderCISVG(chart);
     if (chart.type === "compareBars") return renderCompareBarsSVG(chart);
+    if (chart.type === "scatter") return renderScatterSVG(chart);
     return "";
   }
 
