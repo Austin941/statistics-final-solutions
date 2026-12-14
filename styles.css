@@ -106,7 +106,7 @@ body {
 table,
 .page-fraction,
 .pill-count,
-#masteredCount,
+#reviewCount,
 .q-num-badge,
 .drawer-item-num {
   font-variant-numeric: tabular-nums;
@@ -257,6 +257,8 @@ table,
 }
 
 .progress-chip {
+  appearance: none;
+  font-family: inherit;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -269,13 +271,34 @@ table,
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--ink-secondary);
+  cursor: pointer;
+  transition: transform 0.18s var(--ease-spring), border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.progress-chip:hover {
+  border-color: var(--hairline-strong);
+  background: var(--bg-inset);
+}
+
+.progress-chip:active {
+  transform: scale(0.96);
+}
+
+.progress-chip.has-items {
+  background: var(--amber-soft);
+  border-color: var(--amber-border);
+  color: var(--amber);
 }
 
 .progress-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--emerald);
+  background: var(--ink-muted);
+}
+
+.progress-chip.has-items .progress-dot {
+  background: var(--amber);
 }
 
 .icon-btn,
@@ -524,21 +547,20 @@ table,
   color: var(--ink-muted);
 }
 
-.drawer-check {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 1.5px solid var(--hairline-strong);
+.drawer-review-flag {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  color: transparent;
+  color: var(--hairline-strong);
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
 
-.drawer-item.is-mastered .drawer-check {
-  background: var(--emerald);
-  border-color: var(--emerald);
-  color: #ffffff;
+.drawer-item.is-review .drawer-review-flag {
+  background: var(--amber-soft);
+  color: var(--amber);
 }
 
 .drawer-footer {
@@ -667,7 +689,7 @@ kbd {
   color: var(--ink-secondary);
 }
 
-.master-btn {
+.review-btn {
   appearance: none;
   border: 1px solid var(--hairline-strong);
   background: var(--bg-inset);
@@ -685,14 +707,19 @@ kbd {
   transition: transform 0.18s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.master-btn:active {
+.review-btn:hover {
+  border-color: var(--amber-border);
+  color: var(--ink-primary);
+}
+
+.review-btn:active {
   transform: scale(0.95);
 }
 
-.master-btn.is-mastered {
-  background: var(--emerald-soft);
-  border-color: var(--emerald-border);
-  color: var(--emerald);
+.review-btn.is-review {
+  background: var(--amber-soft);
+  border-color: var(--amber-border);
+  color: var(--amber);
 }
 
 /* Question Title & Prompt */
@@ -1324,7 +1351,7 @@ kbd {
     break-inside: avoid;
   }
 
-  .master-btn {
+  .review-btn {
     display: none !important;
   }
 }

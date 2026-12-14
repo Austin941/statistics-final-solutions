@@ -63,10 +63,10 @@
 
       <!-- Actions -->
       <div class="topbar-actions">
-        <div class="progress-chip" id="masteredChip" title="已標記熟練題數">
+        <button type="button" class="progress-chip" id="reviewChip" title="檢視已標記的待複習題目">
           <span class="progress-dot" aria-hidden="true"></span>
-          <span id="masteredCount">0 / 52</span>
-        </div>
+          <span id="reviewCount">待複習 0</span>
+        </button>
         <button id="selfTestToggle" class="action-btn" type="button" aria-pressed="false" title="切換自我測驗模式（Space）">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path>
@@ -123,13 +123,13 @@
         <button class="filter-chip" data-filter="10" type="button">Ch.10</button>
         <button class="filter-chip" data-filter="11" type="button">Ch.11</button>
         <button class="filter-chip" data-filter="13" type="button">Ch.13</button>
-        <button class="filter-chip" data-filter="unmastered" type="button">待複習</button>
+        <button class="filter-chip" data-filter="review" id="reviewFilterChip" type="button">待複習 (0)</button>
       </div>
 
       <div class="drawer-list" id="drawerList"></div>
 
       <div class="drawer-footer">
-        <span class="kbd-hint"><kbd>←</kbd><kbd>→</kbd> 換頁 · <kbd>Space</kbd> 隱藏/顯示詳解 · <kbd>M</kbd> 標記熟練</span>
+        <span class="kbd-hint"><kbd>←</kbd><kbd>→</kbd> 換頁 · <kbd>Space</kbd> 隱藏/顯示詳解 · <kbd>R</kbd> 標記待複習</span>
       </div>
     </aside>
 

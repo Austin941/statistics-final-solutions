@@ -9,7 +9,7 @@
   const CHAPTERS = window.STATS_CHAPTERS || {};
 
   const STORAGE_KEYS = {
-    mastered: "stats_final_mastered_v1",
+    review: "stats_final_review_v1",
     theme: "stats_final_theme_v1"
   };
 
@@ -17,7 +17,7 @@
     index: 0,
     selfTest: false,
     revealedIds: new Set(),
-    mastered: loadMastered(),
+    review: loadReview(),
     drawerOpen: false,
     drawerFilter: "all"
   };
@@ -35,7 +35,9 @@
     nextLabel: document.getElementById("nextLabel"),
     pageFraction: document.getElementById("pageFraction"),
     pageChapterTag: document.getElementById("pageChapterTag"),
-    masteredCount: document.getElementById("masteredCount"),
+    reviewChip: document.getElementById("reviewChip"),
+    reviewCount: document.getElementById("reviewCount"),
+    reviewFilterChip: document.getElementById("reviewFilterChip"),
     selfTestToggle: document.getElementById("selfTestToggle"),
     themeToggle: document.getElementById("themeToggle"),
     printBtn: document.getElementById("printBtn"),
@@ -53,18 +55,18 @@
   /* ------------------------------------------------------------------------
      Storage Helpers
      ------------------------------------------------------------------------ */
-  function loadMastered() {
+  function loadReview() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEYS.mastered);
+      const raw = localStorage.getItem(STORAGE_KEYS.review);
       return new Set(raw ? JSON.parse(raw) : []);
     } catch {
       return new Set();
     }
   }
 
-  function saveMastered() {
+  function saveReview() {
     try {
-      localStorage.setItem(STORAGE_KEYS.mastered, JSON.stringify(Array.from(state.mastered)));
+      localStorage.setItem(STORAGE_KEYS.review, JSON.stringify(Array.from(state.review)));
     } catch {
       /* ignore quota errors */
     }
@@ -441,7 +443,7 @@
      ------------------------------------------------------------------------ */
   function buildQuestionMarkup(q, pageNum, opts) {
     const isPrint = opts && opts.forPrint;
-    const isMastered = state.mastered.has(q.id);
+    const isReview = state.review.has(q.id);
     const hideSolution = !isPrint && state.selfTest && !state.revealedIds.has(q.id);
     const sourceClass = q.source === "both" ? "badge-source-both" : "badge-source-diff";
 
@@ -526,11 +528,11 @@
           </div>
           ${
             !isPrint
-              ? `<button type="button" class="master-btn ${isMastered ? "is-mastered" : ""}" data-action="toggle-master">
-                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                     <polyline points="20 6 9 17 4 12"></polyline>
+              ? `<button type="button" class="review-btn ${isReview ? "is-review" : ""}" data-action="toggle-review" aria-pressed="${isReview}">
+                   <svg width="15" height="15" viewBox="0 0 24 24" fill="${isReview ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                     <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
                    </svg>
-                   <span>${isMastered ? "已標記熟練" : "標記已熟練"}</span>
+                   <span>${isReview ? "已標記待複習" : "標記待複習"}</span>
                  </button>`
               : ""
           }
@@ -599,7 +601,7 @@
     el.prevLabel.textContent = prevQ ? `Ch.${prevQ.chapter} #${prevQ.number}` : "已是第一題";
     el.nextLabel.textContent = nextQ ? `Ch.${nextQ.chapter} #${nextQ.number}` : "已是最後一題";
 
-    updateMasteredCounter();
+    updateReviewCounter();
     syncHash(q.id);
     if (state.drawerOpen) renderDrawerList();
 
@@ -608,8 +610,13 @@
     }
   }
 
-  function updateMasteredCounter() {
-    el.masteredCount.textContent = `${state.mastered.size} / ${QUESTIONS.length}`;
+  function updateReviewCounter() {
+    const count = state.review.size;
+    el.reviewCount.textContent = `待複習 ${count}`;
+    el.reviewChip.classList.toggle("has-items", count > 0);
+    if (el.reviewFilterChip) {
+      el.reviewFilterChip.textContent = `待複習 (${count})`;
+    }
   }
 
   function syncHash(id) {
@@ -667,13 +674,17 @@
   function renderDrawerList() {
     const filtered = QUESTIONS.map((q, idx) => ({ q, idx })).filter(({ q }) => {
       if (state.drawerFilter === "all") return true;
-      if (state.drawerFilter === "unmastered") return !state.mastered.has(q.id);
+      if (state.drawerFilter === "review") return state.review.has(q.id);
       if (state.drawerFilter === "diff") return q.source !== "both";
       return q.chapter === Number(state.drawerFilter);
     });
 
     if (filtered.length === 0) {
-      el.drawerList.innerHTML = `<p style="padding:24px 12px;text-align:center;color:var(--ink-muted);font-size:0.86rem;">此篩選條件目前沒有題目。</p>`;
+      const emptyMsg =
+        state.drawerFilter === "review"
+          ? "目前尚未標記任何待複習題目。可在各題右上角點擊「標記待複習」或按 R 鍵加入。"
+          : "此篩選條件目前沒有題目。";
+      el.drawerList.innerHTML = `<p style="padding:24px 14px;text-align:center;color:var(--ink-muted);font-size:0.86rem;line-height:1.6;">${emptyMsg}</p>`;
       return;
     }
 
@@ -685,17 +696,17 @@
         html += `<div class="drawer-group-label">${CHAPTERS[q.chapter].name}</div>`;
       }
       const isCurr = idx === state.index;
-      const isMast = state.mastered.has(q.id);
+      const isRev = state.review.has(q.id);
       const diffNote = q.source !== "both" ? ` · <span style="color:var(--amber)">${q.sourceLabel.split("（")[0]}</span>` : "";
       html += `
-        <button type="button" class="drawer-item ${isCurr ? "is-current" : ""} ${isMast ? "is-mastered" : ""}" data-idx="${idx}">
+        <button type="button" class="drawer-item ${isCurr ? "is-current" : ""} ${isRev ? "is-review" : ""}" data-idx="${idx}">
           <span class="drawer-item-num">Ch.${q.chapter} #${q.number}</span>
           <span class="drawer-item-body">
             <span class="drawer-item-title">${q.title}</span>
             <span class="drawer-item-meta">第 ${idx + 1} 頁 · ${q.page}${diffNote}</span>
           </span>
-          <span class="drawer-check" aria-hidden="true">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span class="drawer-review-flag" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="${isRev ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
           </span>
         </button>`;
     }
@@ -707,7 +718,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Self-Test & Mastery Controls
+     Self-Test & Review Flag Controls
      ------------------------------------------------------------------------ */
   function toggleSelfTest() {
     state.selfTest = !state.selfTest;
@@ -717,15 +728,15 @@
     renderCurrentPage(false);
   }
 
-  function toggleMasterCurrent() {
+  function toggleReviewCurrent() {
     const q = QUESTIONS[state.index];
     if (!q) return;
-    if (state.mastered.has(q.id)) {
-      state.mastered.delete(q.id);
+    if (state.review.has(q.id)) {
+      state.review.delete(q.id);
     } else {
-      state.mastered.add(q.id);
+      state.review.add(q.id);
     }
-    saveMastered();
+    saveReview();
     renderCurrentPage(false);
   }
 
@@ -788,6 +799,11 @@
     el.openIndexFromFooter.addEventListener("click", openDrawer);
     el.drawerClose.addEventListener("click", closeDrawer);
     el.drawerBackdrop.addEventListener("click", closeDrawer);
+    el.reviewChip.addEventListener("click", () => {
+      state.drawerFilter = "review";
+      el.filterChips.forEach((c) => c.classList.toggle("is-active", c.dataset.filter === "review"));
+      openDrawer();
+    });
 
     el.chapterPills.forEach((pill) => {
       pill.addEventListener("click", () => goToChapter(Number(pill.dataset.chapter)));
@@ -814,8 +830,8 @@
       const act = actionEl.dataset.action;
       const q = QUESTIONS[state.index];
       if (!q) return;
-      if (act === "toggle-master") {
-        toggleMasterCurrent();
+      if (act === "toggle-review") {
+        toggleReviewCurrent();
       } else if (act === "reveal") {
         state.revealedIds.add(q.id);
         renderCurrentPage(false);
@@ -851,8 +867,8 @@
           state.revealedIds.add(q.id);
           renderCurrentPage(false);
         }
-      } else if (e.key.toLowerCase() === "m") {
-        toggleMasterCurrent();
+      } else if (e.key.toLowerCase() === "r" || e.key.toLowerCase() === "m") {
+        toggleReviewCurrent();
       }
     });
 
